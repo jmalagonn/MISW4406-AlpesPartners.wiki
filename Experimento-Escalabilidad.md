@@ -67,3 +67,70 @@
 <img width="547" height="747" alt="image" src="https://github.com/user-attachments/assets/dff38f2e-7b82-4300-9e2d-5fbe9cf3cb02" />
 <img width="623" height="64" alt="image" src="https://github.com/user-attachments/assets/ec40c56e-07db-4fee-866e-2614678b0037" />
 
+Endpoint temporal de BFF para simulación de eventos masivos
+```
+@bp.post("/tracking/events/generate")
+def generate_and_send_tracking_events():
+    """
+    Endpoint para generar y enviar eventos de tracking automáticamente.
+    Parámetros:
+    - count: número de eventos a generar (default: 100)
+    - events_per_second: tasa de envío (default: 10)
+    """
+    try:
+        data = request.get_json() or {}
+        count = data.get('count', 100)
+        events_per_second = data.get('events_per_second', 10)
+        
+        import random
+        import time
+        from datetime import datetime
+        
+        # Generar eventos
+        events = []
+        interaction_types = ["view", "click", "like", "share", "purchase", "download", "scroll", "page_view"]
+        campaigns = ["campaign-prueba-presentacion", "campaign-verano-2024", "campaign-black-friday"]
+        
+        for i in range(count):
+            event = {
+                "interaction_type": random.choice(interaction_types),
+                "target_element_id": f"element-{random.randint(100, 999)}",
+                "target_element_type": random.choice(["banner", "product", "campaign", "affiliate", "ad"]),
+                "campaign_id": random.choice(campaigns),
+                "user_id": f"user_{random.randint(1, 10000)}",
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "metadata": {
+                    "source": "bff_generate_endpoint",
+                    "session_id": f"session_{random.randint(1000, 9999)}",
+                    "device": random.choice(["mobile", "desktop", "tablet"])
+                }
+            }
+            events.append(event)
+        
+        # Enviar eventos a Pulsar
+        producer = pulsar_ext.get_producer()
+        sent_count = 0
+        
+        for event in events:
+            import json
+            producer.send(
+                json.dumps(event).encode('utf-8'),
+                properties={'name': 'TrackInteraction'}
+            )
+            sent_count += 1
+            
+            # Control de tasa de envío
+            if events_per_second > 0:
+                time.sleep(1.0 / events_per_second)
+        
+        return jsonify({
+            "success": True,
+            "events_generated": count,
+            "events_sent": sent_count,
+            "events_per_second": events_per_second
+        }), 200
+        
+    except Exception as e:
+        current_app.logger.error(f"Error generando eventos: {e}")
+        return jsonify({"error": "Error interno del servidor"}), 500
+```
