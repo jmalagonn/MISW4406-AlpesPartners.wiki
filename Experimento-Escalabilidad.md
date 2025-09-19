@@ -1,6 +1,6 @@
 # Reporte de Pruebas de Escalado - AlpesPartners
 
-## Tabla Comparativa de Pruebas de Escalado - Controladas
+## Tabla Comparativa de Pruebas de Escalado
 
 | Prueba | Eventos Enviados | Tasa (events/sec) | Duración | Pods Iniciales | Pods Finales | Escalado Máximo | Interacciones Procesadas | % Eventos Recibidos | CPU Promedio | Memoria Promedio |
 |--------|------------------|-------------------|----------|----------------|--------------|-----------------|---------------------------|---------------------|--------------|------------------|
@@ -49,29 +49,17 @@
 
 ## Conclusiones
 
-1. **El HPA funciona correctamente** y escala basado en uso de memoria y CPU
-2. **La memoria es el factor limitante principal** en todas las pruebas (75% vs 2% CPU)
-3. **Recursos altos limitan el escalado** en pruebas de alta carga (CPU/Memoria muy altos)
-4. **El escalado es más agresivo** que el descenso (políticas configuradas)
-5. **El procesamiento es eficiente** con alta tasa de éxito en las interacciones
-6. **El sistema mantiene estabilidad** durante las pruebas de carga
-7. **Escalado óptimo se logra con cargas moderadas** (1-3 events/sec)
-8. **Una vez escalado al máximo, el sistema mantiene la escala** eficientemente
-9. **El CPU permanece muy bajo** (1-21%) incluso con alta carga de eventos
-10. **La memoria se estabiliza en ~75%** cuando el sistema está en máxima capacidad
+1. La hipótesis del experimento no se cumple dado que aplicando los patrones planteados inicialmente (Auto escalado, CQRS, Event sourcing) no se garantiza que el sistema sea capaz de capturar el 99,9% de los eventos bajo alta demanda. Se necesitan aplicar otros patrones y/o tácticas que, si lo garanticen, algunos de ellos pueden ser: 
+- Punto de control o Checkpointing: Configurar los consumidores para que no solo tomen los mensajes nuevos desde su creación sino incluso los que no han sido procesados. Actualmente la aplicación cuando escala pierde mensajes porque los pods nuevos no toman los mensajes que llegaron antes de su creación. 
+- Circuit Breaker: Agregar un componente que bloquee nuevas solicitudes cuando el sistema no este respondiendo correctamente. 
+- Outbox Pattern: Almacenar los eventos en una tabla y un publicador toma los registros y publica en un event bus, de esta manera no hay perdida de eventos y se mantiene almacenado el estado de los servicios.
 
-## Arquitectura CQRS y Event Sourcing
+2. El escalado de nuevas instancias funciona correctamente, la configuración del despliegue hizo que fuera muy sensible.
 
-### Beneficios Observados
-- **Separación de responsabilidades**: Escritura en `public.interactions`, lectura optimizada
-- **Escalabilidad independiente**: Los pods pueden procesar eventos de forma paralela
-- **Tolerancia a fallos**: Eventos persisten en Pulsar aunque falle el procesamiento
-- **Auditoría completa**: Todos los eventos quedan registrados para análisis posterior
+3. CQRS con una base de datos hibrida (2 schemas en una mismo BD) puede escalar verticalmente y pueden hacerse configuraciones para que su respuesta este optimizada para escritura o lectura, sin embargo, tener dos bases de datos da más flexibilidad para escalar y puede garantizar disponibilidad.
 
-### Impacto en el Escalado
-- **Event Sourcing**: Permite reprocesamiento de eventos si hay fallos
-- **CQRS**: Optimiza las consultas de lectura sin afectar la escritura
-- **Desacoplamiento**: Pulsar actúa como buffer entre productores y consumidores
+4. Event sourcing funcionó correctamente en la sincronización de la tabla de lectura y escritura, es agnóstico a si están separadas en esquemas o bases de datos su funcionamiento debe ser el mismo. La información se mantuvo consistente para todos los eventos recibidos.
+
 
 ### Evidencia
 <img width="438" height="207" alt="image" src="https://github.com/user-attachments/assets/ba6e98d2-579c-42e8-bcce-b30d7dd97b70" />
