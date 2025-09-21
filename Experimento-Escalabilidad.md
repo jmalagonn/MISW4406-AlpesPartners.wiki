@@ -50,6 +50,7 @@
 ## Conclusiones
 
 1. La hipótesis del experimento no se cumple dado que aplicando los patrones planteados inicialmente (Auto escalado, CQRS, Event sourcing) no se garantiza que el sistema sea capaz de capturar el 99,9% de los eventos bajo alta demanda. Se necesitan aplicar otros patrones y/o tácticas que, si lo garanticen, algunos de ellos pueden ser: 
+- Recibir las peticiones en Pub/Sub: Añadir un gateway que reciba las peticiones y las guarde en Pub/Sub como punto de entrada, garantizar "at-least-once" que los eventos se entregan al menos una vez.
 - Punto de control o Checkpointing: Configurar los consumidores para que no solo tomen los mensajes nuevos desde su creación sino incluso los que no han sido procesados. Actualmente la aplicación cuando escala pierde mensajes porque los pods nuevos no toman los mensajes que llegaron antes de su creación. 
 - Circuit Breaker: Agregar un componente que bloquee nuevas solicitudes cuando el sistema no este respondiendo correctamente. 
 - Outbox Pattern: Almacenar los eventos en una tabla y un publicador toma los registros y publica en un event bus, de esta manera no hay perdida de eventos y se mantiene almacenado el estado de los servicios.
