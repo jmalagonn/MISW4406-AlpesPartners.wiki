@@ -2,12 +2,12 @@
 
 ## Resultados Pruebas de Rendimiento (Tracking)
 
-| Prueba | Tasa Objetivo (TPM) | Pods Iniciales | Pods Finales | Escalado Máximo | % Éxito (aprox) | Observaciones |
+| Prueba | Tasa Objetivo (TPM) | Pods Iniciales | Pods Finales | Troughput | % Éxito (aprox) | Observaciones |
 |--------|----------------------|----------------|--------------|-----------------|-----------------|---------------|
-| **Prueba 1** | **100 TPM** | 2 | 2 | 2 | ~100% | Sistema estable, sin errores visibles. |
-| **Prueba 2** | **200 TPM** | 2 | 3 | 3 | ~100% | Primer escalado exitoso, respuesta dentro del tiempo esperado. |
-| **Prueba 3** | **400 TPM** | 2 | 5 | 5 | ~65% | Escalado consistente, pequeños retrasos en respuestas. |
-| **Prueba 4** | **500 TPM** | 2 | 5 | 5 | ~38% | Último escalado visible, sistema mantiene carga pero con ligera degradación. |
+| **Prueba 1** | **100 TPM** | 2 | 2 | 336/min  | ~100% | Sistema estable, sin errores visibles. |
+| **Prueba 2** | **200 TPM** | 2 | 3 | 264/min | ~100% | Primer escalado exitoso, respuesta dentro del tiempo esperado. |
+| **Prueba 3** | **400 TPM** | 2 | 5 | 198/min | ~65% | Escalado consistente, pequeños retrasos en respuestas. |
+| **Prueba 4** | **500 TPM** | 2 | 5 | 102/min | ~38% | Último escalado visible, sistema mantiene carga pero con ligera degradación. |
 
 ---
 
