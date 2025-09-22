@@ -14,7 +14,7 @@
 ## Resumen de Resultados
 
 - El sistema alcanzó un **máximo de 5 pods** con la configuración actual.  
-- El **throughput sostenido** se estabilizó alrededor de **500 transacciones por minuto**.  
+- El **throughput sostenido** el sistema no logo estabilizar las transacciones por minuto.  
 - El **autoscaling reaccionó**, pero de forma más lenta de lo esperado bajo cargas súbitas.  
 - El porcentaje de éxito fue alto en escenarios pequeños, pero cayó conforme aumentaba la carga (de 100% → 85%).  
 
