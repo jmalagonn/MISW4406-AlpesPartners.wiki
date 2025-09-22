@@ -23,3 +23,46 @@ Publica un par de mensajes de prueba y valida que la proyección se actualiza:
 4. Consultar la API de CQRS para verificar la interacción
      ```bash
      curl -s http://localhost:8010/tracking/interactions
+
+### Modelo de Datos
+
+En este escenario de rendimiento implementamos un modelo **basado en Event Sourcing** en la capa de datos.  
+Esto significa que, en lugar de almacenar únicamente el estado actual de las entidades, se registra cada interacción como un **evento inmutable** en un log de eventos.  
+
+Por ejemplo, en el servicio de **tracking**, cada transacción o interacción del usuario (clic, view, compra, scroll, etc.) se guarda como un evento independiente.  
+Posteriormente, estos eventos pueden ser consultados o proyectados para reconstruir estadísticas agregadas (ej: transacciones procesadas por minuto, throughput diario).  
+
+Este enfoque permite:  
+- Auditar fácilmente todas las acciones ejecutadas.  
+- Garantizar resiliencia y consistencia ante picos de carga.  
+- Facilitar la integración con otros sistemas mediante la publicación de eventos.  
+
+---
+
+### Tipos de Eventos Utilizados
+
+#### **Eventos de Rendimiento (`TrackingEvent`)**
+El servicio de tracking utiliza eventos de carga de estado, justificados por:
+
+- **Simplicidad del dominio**: las transacciones son atómicas y no requieren transiciones complejas.  
+- **Auditabilidad completa**: trazabilidad de cada interacción registrada.  
+- **Performance**: optimizados para escritura masiva bajo cargas de hasta cientos de TPM.  
+- **Autocontenidos**: cada evento incluye toda la información necesaria (usuario, campaña, timestamp, metadata).  
+
+---
+
+### Evolución del Esquema
+
+- **Compatibilidad hacia atrás (Backward Compatibility)**: los nuevos campos se añaden como opcionales.  
+- **Versionado controlado**: se versiona el esquema para cambios futuros sin afectar la trazabilidad.  
+- **Migración gradual**: soporta coexistencia de versiones anteriores durante despliegues o pruebas de escalado.  
+
+---
+
+### Beneficios de la Implementación
+
+1. **Simplicidad** → Modelo claro y eventos autocontenidos.  
+2. **Auditabilidad** → Cada transacción queda registrada y puede validarse en cualquier momento.  
+3. **Escalabilidad** → Proyecciones optimizadas permiten responder rápido incluso bajo carga.  
+4. **Mantenibilidad** → Esquemas definidos y versionados facilitan cambios sin riesgos.  
+5. **Flexibilidad** → Evolución del dominio de tracking sin impactar la base de eventos existente.  
