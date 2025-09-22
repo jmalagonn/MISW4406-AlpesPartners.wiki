@@ -2,7 +2,7 @@
 
 ## Resultados Pruebas de Rendimiento (Tracking)
 
-| Prueba | Tasa Objetivo (TPM) | Pods Iniciales | Pods Finales | Troughput | % Éxito (aprox) | Observaciones |
+| Prueba | Tasa Objetivo (TPM) | Pods Iniciales | Pods Finales | Throughput (req/min) | % Éxito (aprox) | Observaciones |
 |--------|----------------------|----------------|--------------|-----------------|-----------------|---------------|
 | **Prueba 1** | **100 TPM** | 2 | 2 | 336/min  | ~100% | Sistema estable, sin errores visibles. |
 | **Prueba 2** | **200 TPM** | 2 | 3 | 264/min | ~100% | Primer escalado exitoso, respuesta dentro del tiempo esperado. |
@@ -42,13 +42,23 @@
 
 ## Conclusiones
 
-1. **La capacidad real alcanzada fue de 500 TPM** sostenidos antes de observar degradación.  
-2. El HPA escaló correctamente hasta 5 pods, pero no llegó al máximo configurado (10).  
-3. La limitación parece ser **tiempo de reacción del escalado** y la **capacidad de cada pod**.  
-4. Para soportar cargas mayores (ej: 8000 TPM) se requiere:  
-   - Aumentar **requests/limits** de CPU y memoria.  
-   - Ajustar la **política de escalado** para que sea más agresiva.  
-   - Considerar un **patrón de entrada con Pub/Sub** para absorber picos.  
+1. **El objetivo inicial de alcanzar 400 TPM no se cumplió.** El sistema solo logró sostener ~336 TPM antes de degradarse.  
+2. Aunque el HPA reaccionó y escaló hasta 5 pods, la respuesta fue más lenta de lo esperado y nunca alcanzó el máximo de 10 pods configurados.  
+3. El cuello de botella parece estar en la **capacidad de cada pod** y en la **latencia de escalado automático**, más que en la lógica de Pulsar.  
+4. El porcentaje de éxito fue alto en escenarios bajos (100–200 TPM), pero se redujo considerablemente en pruebas con 400 y 500 TPM.  
+5. Estos resultados muestran que la arquitectura actual es funcional en cargas moderadas, pero necesita optimización para acercarse al rendimiento esperado.  
+
+---
+
+## Oportunidades de Mejora
+
+- **Recursos por pod:** aumentar CPU y memoria asignada para que cada instancia procese más eventos sin caer en saturación.  
+- **Ajustes en el HPA:** hacer que el escalado sea más agresivo y con menor tiempo de reacción frente a picos.  
+- **Optimización de Pulsar:** revisar distribución de mensajes y garantizar que los pods nuevos procesen eventos previos al escalado.  
+- **Patrones de resiliencia:** aplicar mecanismos como *circuit breaker* o *retry controlado* para mantener estabilidad bajo alta demanda.  
+
+En conjunto, estas mejoras permitirían que el sistema sea más consistente y tenga más posibilidades de acercarse a los **400–800 TPM** planteados en el objetivo.
+
 
 ---
 
