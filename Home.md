@@ -6,7 +6,7 @@
 
 ## Experimentación Escalabilidad
 * [Escenario 2 - Disponibilidad](Escenario-Disponibilidad)
-* [Resultados Experimento Escalabilidad](Experimento-Disponibilidad)
+* [Resultados Experimento Disponibilidad](Experimento-Disponibilidad)
 
 ## Experimentación Rendimiento
 * [Escenario 3 - Rendimiento](Escenario-Rendimiento)
