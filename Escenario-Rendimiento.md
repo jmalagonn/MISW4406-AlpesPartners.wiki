@@ -8,44 +8,18 @@
 1. **Levantar los servicios necesarios**  
    Asegúrate de tener Pulsar, la base de datos, el servicio de tracking y el worker de tracking corriendo:  
    ```bash
-   docker compose up -d tracking_db pulsar tracking tracking_worker```
+   docker compose up -d tracking_db pulsar tracking tracking_worker
 
 2. **Verificar la salud del servicio de tracking**
    Comprueba que el servicio responde correctamente:
      ```bash
-     curl -s http://34.8.61.71/api/v1/tracking/health```
+     curl -s http://localhost:8010/tracking/health
 
 3. **Smoke test (opcional en local)**
 Publica un par de mensajes de prueba y valida que la proyección se actualiza:
+     ```bash
+     docker compose exec pulsar bin/pulsar-client produce -m '{"type":"create_interaction","user_id":1111,"interaction":"like","timestamp":"2025-06 01T21:00:00Z"}' -n 2 -k test commands.tracking
 
-```bash
-# publicar 2 mensajes de prueba
-docker compose exec pulsar bin/pulsar-client produce -m '{"demo":true}' -n 2 -k test commands.tracking
-
-# vista materializada (esperado: incremento de count en el día actual)
-curl -s http://34.8.61.71/api/v1/tracking/stats/daily
-```
-
-3. **Prueba de capacidad (≥80k/min)**
-Configura paralelismo y ejecuta carga sostenida:
-```bash
-# (una sola vez) retención infinita
-docker compose exec pulsar bin/pulsar-admin namespaces set-retention public/default --size -1 --time -1
-
-# crear tópico particionado (si ya existe, ignorar)
-docker compose exec pulsar bin/pulsar-admin topics create-partitioned-topic commands.tracking --partitions 8 || true
-
-# escalar consumidores en paralelo
-docker compose up -d --scale tracking_worker=6
-
-# enviar 90k mensajes/min (~1500 msg/s por 60s)
-docker compose exec pulsar bin/pulsar-perf produce \
-  -r 1500 -time 60 \
-  persistent://public/default/commands.tracking
-```
-
-4. **Validación final**
-Consulta la proyección para confirmar que el contador refleja la carga procesada:
-```bash
-curl -s http://34.8.61.71/api/v1/tracking/stats/daily
-```
+4. Consultar la API de CQRS para verificar la interacción
+     ```bash
+     curl -s http://localhost:8010/tracking/interactions
