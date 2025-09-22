@@ -1,6 +1,5 @@
 ## Escenario de rendimiento — Tracking
-<img alt="image" src="https://github.com/user-attachments/assets/d4279077-a863-49f2-aeb8-707c10c54a85" />
-
+<img alt="image" src="https://github.com/user-attachments/assets/82a38f9c-4758-4bd2-ade0-699e4f24e38d" />
 
 **Flujo:** Pulsar (comandos) - Worker de tracking - DB propia - API `/tracking/stats/daily`.
 
